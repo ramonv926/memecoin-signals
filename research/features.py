@@ -7,6 +7,7 @@ Usage:
   python research/features.py --db research.duckdb --minutes 2 5 15 30 --delay 3
 """
 import argparse
+import os
 
 import duckdb
 
@@ -20,14 +21,15 @@ def build(con, W: int, delay_s: int):
       from launches l""")
 
     # ---- features: only trades up to the decision time
+    con.sql("""
+    create or replace temp table t as
+      select t.mint, t.ts, t.slot, t.wallet, t.side, t.sol, t.tokens, t.price_sol, t.mayhem
+      from (select mint, ts, slot, wallet, side, sol, tokens, price_sol, mayhem from trades where venue = 'pump') t
+      join d using (mint)
+      where t.ts <= d.dts""")
     con.sql(f"""
     create or replace table feat_{W}m as
-    with t as (
-      select t.*, d.creator, d.created_ts, d.dts
-      from trades t join d using (mint)
-      where t.ts <= d.dts
-    ),
-    first_slot as (select mint, min(slot) s0 from t group by 1),
+    with first_slot as (select mint, min(slot) s0 from t group by 1),
     holders as (
       select mint, wallet, sum(case when side='buy' then tokens else -tokens end) net
       from t group by 1,2
@@ -72,38 +74,51 @@ def build(con, W: int, delay_s: int):
     left join top using (mint)
     group by all""")
 
-    # creator history known at decision time (no lookahead). Uses launches_all (full history) when present.
-    la = "launches_all" if "launches_all" in [r[0] for r in con.sql("show tables").fetchall()] else "launches"
+    # creator history known at decision time (no lookahead), from the shared full-history database
     con.sql(f"""
     create or replace table feat_{W}m as
-    with rk as (select mint, row_number() over (partition by creator order by created_ts) - 1 n from {la}),
-    cg as (select l.creator, l.created_ts, m.migrated_ts from {la} l join migrations m using (mint)),
+    with cg as (select l.creator, l.created_ts, m.migrated_ts from common.launches_all l join common.migrations m using (mint)),
     g as (select f.mint, count(*) n from feat_{W}m f join cg on cg.creator = f.creator
           where cg.created_ts < f.created_ts and cg.migrated_ts <= f.dts group by 1)
-    select f.*, coalesce(rk.n, 0) creator_prior_launches, coalesce(g.n, 0) creator_prior_grads
-    from feat_{W}m f left join rk using (mint) left join g using (mint)""")
+    select f.*, coalesce(la.creator_prior_launches, 0) creator_prior_launches, coalesce(g.n, 0) creator_prior_grads
+    from feat_{W}m f left join common.launches_all la using (mint) left join g using (mint)""")
 
-    # ---- outcomes: entry at first trade after dts + delay, then track price
+    # ---- outcomes. A bot can buy from the curve/pool at any moment, so the entry is at dts + delay
+    # at the spot price left by the last trade at or before that moment (never a later trade's price).
+    # Tokens with no trade after entry keep multiple 1.0: the position can still be sold back at spot.
+    con.sql(f"""
+    create or replace temp table e as
+      select d.mint, d.dts + interval {delay_s} second entry_ts,
+             arg_max(t.price_sol, (t.ts, t.slot)) entry_price, arg_max(t.liq_sol, (t.ts, t.slot)) entry_liq_sol
+      from d join (select mint, ts, slot, price_sol, liq_sol from trades) t using (mint)
+      where t.ts <= d.dts + interval {delay_s} second
+      group by 1, 2""")
     con.sql(f"""
     create or replace table out_{W}m as
-    with e as (
-      select d.mint, d.dts, min_by(t.price_sol, t.ts) entry_price, min(t.ts) entry_ts
-      from d join trades t using (mint)
-      where t.ts >= d.dts + interval {delay_s} second
-      group by 1,2
-    ),
+    with
     p as (
-      select e.mint, e.entry_price, e.entry_ts, t.ts, t.price_sol / e.entry_price mult
-      from e join trades t using (mint) where t.ts >= e.entry_ts and t.ts <= e.entry_ts + interval 24 hour
+      select e.mint, t.ts, t.price_sol / e.entry_price mult
+      from (select mint, ts, price_sol from trades) t join e using (mint) where t.ts > e.entry_ts and t.ts <= e.entry_ts + interval 24 hour
+    ),
+    a as (
+      select p.mint, count(*) trades_after,
+        max(mult) filter (where ts <= e.entry_ts + interval 1 hour)  max_mult_1h,
+        max(mult) filter (where ts <= e.entry_ts + interval 6 hour)  max_mult_6h,
+        max(mult)                                                    max_mult_24h,
+        min(mult) filter (where ts <= e.entry_ts + interval 1 hour)  min_mult_1h,
+        arg_max(mult, ts) filter (where ts <= e.entry_ts + interval 15 minute) mult_15m,
+        arg_max(mult, ts) filter (where ts <= e.entry_ts + interval 1 hour)    mult_1h,
+        arg_max(mult, ts) filter (where ts <= e.entry_ts + interval 6 hour)    mult_6h,
+        arg_max(mult, ts)                                                      mult_24h
+      from p join e using (mint) group by 1
     )
-    select mint, any_value(entry_price) entry_price, any_value(entry_ts) entry_ts,
-      max(mult) filter (where ts <= entry_ts + interval 1 hour)  max_mult_1h,
-      max(mult) filter (where ts <= entry_ts + interval 6 hour)  max_mult_6h,
-      max(mult)                                                  max_mult_24h,
-      min(mult) filter (where ts <= entry_ts + interval 1 hour)  min_mult_1h,
-      arg_max(mult, ts)                                          last_mult_24h,
-      (select count(*)>0 from migrations m where m.mint=p.mint and m.migrated_ts > any_value(p.entry_ts)) graduated_after
-    from p group by mint""")
+    select e.mint, e.entry_ts, e.entry_price, e.entry_liq_sol, coalesce(a.trades_after, 0) trades_after,
+      greatest(coalesce(a.max_mult_1h, 1), 1) max_mult_1h, greatest(coalesce(a.max_mult_6h, 1), 1) max_mult_6h,
+      greatest(coalesce(a.max_mult_24h, 1), 1) max_mult_24h, least(coalesce(a.min_mult_1h, 1), 1) min_mult_1h,
+      coalesce(a.mult_15m, 1) mult_15m, coalesce(a.mult_1h, a.mult_15m, 1) mult_1h,
+      coalesce(a.mult_6h, a.mult_1h, a.mult_15m, 1) mult_6h, coalesce(a.mult_24h, 1) mult_24h,
+      exists (select 1 from common.migrations m where m.mint = e.mint and m.migrated_ts > e.entry_ts) graduated_after
+    from e left join a using (mint)""")
 
 
 def main():
@@ -113,6 +128,9 @@ def main():
     ap.add_argument("--delay", type=int, default=3, help="seconds between signal and fill")
     a = ap.parse_args()
     con = duckdb.connect(a.db)
+    common = os.path.join(os.path.dirname(os.path.abspath(a.db)), "common.duckdb")
+    con.sql(f"attach '{common}' as common (read_only)")
+    con.sql("set temp_directory='/home/claude/data/tmp'; set memory_limit='5GB'; set threads=2; set preserve_insertion_order=false")
     for W in a.minutes:
         build(con, W, a.delay)
         print(W, "min:", con.sql(f"select count(*) from feat_{W}m").fetchall()[0][0], "tokens,",
