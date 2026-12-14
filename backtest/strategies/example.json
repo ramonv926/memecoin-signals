@@ -1,0 +1,15 @@
+{
+  "name": "example_baseline",
+  "window_min": 1,
+  "entry_where": "uniq_buyers >= 10 and coalesce(dev_sold_frac,0) < 0.5",
+  "size_sol": 0.1,
+  "max_open": 5,
+  "take_profits": [[2.0, 0.5], [4.0, 1.0]],
+  "stop_loss": 0.6,
+  "trailing": 0.5,
+  "max_hold_min": 120,
+  "exit_on_dev_sell": true,
+  "delay_s": 0,
+  "fee_bps": 125,
+  "tx_fee_sol": 0.0005
+}
