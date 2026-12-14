@@ -50,6 +50,11 @@ if a.window:
         from read_parquet('{a.dir}/{a.window}/*.parquet')
         {amm_sql})
       order by mint, ts, slot""")
+    # PumpSwap is permissionless: tiny side pools quote meaningless prices. Keep only trades after the token's
+    # own graduation, in a pool with real liquidity (the canonical pool starts near 84 SOL).
+    con.sql(f"attach '{os.path.join(a.out, 'common.duckdb')}' as common (read_only)")
+    con.sql("""delete from trades where venue = 'amm' and (liq_sol < 1
+               or not exists (select 1 from common.migrations m where m.mint = trades.mint and m.migrated_ts <= trades.ts))""")
     con.sql(f"""create or replace table launches as
       select mint, any_value(creator) creator, min(created_ts)::timestamp created_ts,
              any_value(name) name, any_value(symbol) symbol, any_value(uri) uri
