@@ -32,3 +32,20 @@
   3-second delay. Selection on public on-chain features changes how much is lost, not the sign.
 - Still untested: mirroring the leader's exits, entries after graduation / deep drawdown, social signals,
   mayhem-mode tokens (Aug 2026 anomaly), and using these results as an avoid-filter.
+
+## 2026-12-14: four remaining tests (TRAIN)
+- Mirror exits (research/mirror_exit.py): copy proven wallets' buy and sell, 3s behind each. 816,988 buys (prior mean > 0,
+  >= 50 priors): -5.2% mean, negative in all 4 windows (-4.6%..-5.5%); stricter wallet cuts do not help (-5.0%).
+  These wallets hold a median of ~45 seconds: they are scalping bots; a 3s-late copier pays more in costs than they make.
+- Dip-buying graduated tokens (research/dip_graduated.py): first fall of 50/70/85/95% from post-graduation peak,
+  pool >= 5 SOL. Negative at 1h, 6h and 24h in every window and depth except one cell (w2, -50%, 1h: +4%).
+  24h mean -5%..-43%; after a -50% fall, 83-88% of tokens halve again.
+- Mayhem mode: only the baseline was looked at (test-era structure). Aug 2026 positive, Jun and Nov 2026 not. Unstable.
+- X mentions before the 5-minute snapshot (research/social_sample.py; 6,000 random active tokens from w3+w4, ~$0.83):
+  7.7% have at least one surviving post containing the contract address. Those 461 tokens: 2x-in-1h 22-43% vs 6-25%
+  at matched inflow; graduation 20% vs 4%. Hold-1h mean +23% but median -41%, win rate 21%, mean without the 5 best
+  trades -8.5%, bootstrap 95% CI -8%..+71%. Exit grid on the 461: no take-profit + stop at -15%, 6h: +25.9%
+  (w3 +21.8%, w4 +29.8%), win rate 3.5%: a lottery profile carried by a handful of very large winners.
+  FIRST POSITIVE LEAD, NOT A RESULT: small sample, fails the "positive without top 5" gate on hold-1h, and X search
+  only shows posts that still exist (callers delete posts about tokens that died => survivorship bias in our favour).
+  Needs: full-sample pull, per-author track records, and a live forward test where posts are captured before deletion.
