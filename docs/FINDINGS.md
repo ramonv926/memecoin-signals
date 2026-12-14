@@ -16,3 +16,19 @@
   (-30% to -37%). Momentum-chasing at minute 5 with a simple hold is a consistent loser.
 - Open questions: other snapshot times (30s-2m; 15m-6h survivors), exit rules on the 26% that touch 2x, wallet track
   records, combinations of features, entries around graduation.
+
+## 2026-12-14: entry times, exit rules, wallet copying (TRAIN w1-w4, regular tokens)
+- Entry time: buy-and-hold is negative at every snapshot tested (1, 5, 15, 60, 360 min). Among tokens still trading
+  at the snapshot, mean 1h return: -6.0% (1m), -9.9% (15m), -5.9% (60m), -4.5% (360m). No feature quintile is
+  positive; the most active/most distributed tokens are always the worst (-13% to -26%).
+- Exit rules (research/exit_grid.py, real trade paths, fills 3s after trigger): 94,151 active tokens at 5m, 72
+  TP/SL/time combinations. Best = TP 1.3x / SL 0.85 / 15 min: -7.2% per trade (range -7.0%..-7.5% by window).
+  Pure hold 6h: -22.5%. Exits reduce the loss, none makes it positive.
+- Wallet copying (research/wallet_follow.py): 24.9M early first-buys. A copier entering 3s later and selling at 1h
+  averages -25% to -29%. Wallet track records ARE persistent (walk-forward, >= 20 resolved prior buys, 14.1M buys):
+  worst prior decile -44.7%, best prior decile -13.8%, monotonic in between. But even wallets with prior mean > +10%
+  and >= 50 priors (8,187 wallets, 389,719 buys) give the copier -12.2% (median -35% to -53%), negative in all 4 windows.
+- Reading: after launch, the average buyer on the bonding curve is exit liquidity at every horizon we can reach with a
+  3-second delay. Selection on public on-chain features changes how much is lost, not the sign.
+- Still untested: mirroring the leader's exits, entries after graduation / deep drawdown, social signals,
+  mayhem-mode tokens (Aug 2026 anomaly), and using these results as an avoid-filter.
