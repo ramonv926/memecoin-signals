@@ -64,21 +64,24 @@ def build(con, W: int, delay_s: int):
       arg_max(price_sol, t.ts)                                      last_price_sol,
       any_value(top.top10_share) top10_share, any_value(top.top1_share) top1_share,
       any_value(top.holders) holders,
-      hour(d.created_ts) hour_utc
+      hour(d.created_ts) hour_utc,
+      coalesce(bool_or(t.mayhem), false) mayhem
     from d
     left join t using (mint)
     left join first_slot fs using (mint)
     left join top using (mint)
     group by all""")
 
-    # creator history known at decision time (no lookahead)
+    # creator history known at decision time (no lookahead). Uses launches_all (full history) when present.
+    la = "launches_all" if "launches_all" in [r[0] for r in con.sql("show tables").fetchall()] else "launches"
     con.sql(f"""
     create or replace table feat_{W}m as
-    select f.*,
-      (select count(*) from launches l2 where l2.creator=f.creator and l2.created_ts < f.created_ts) creator_prior_launches,
-      (select count(*) from launches l2 join migrations m using (mint)
-         where l2.creator=f.creator and l2.created_ts < f.created_ts and m.migrated_ts <= f.dts) creator_prior_grads
-    from feat_{W}m f""")
+    with rk as (select mint, row_number() over (partition by creator order by created_ts) - 1 n from {la}),
+    cg as (select l.creator, l.created_ts, m.migrated_ts from {la} l join migrations m using (mint)),
+    g as (select f.mint, count(*) n from feat_{W}m f join cg on cg.creator = f.creator
+          where cg.created_ts < f.created_ts and cg.migrated_ts <= f.dts group by 1)
+    select f.*, coalesce(rk.n, 0) creator_prior_launches, coalesce(g.n, 0) creator_prior_grads
+    from feat_{W}m f left join rk using (mint) left join g using (mint)""")
 
     # ---- outcomes: entry at first trade after dts + delay, then track price
     con.sql(f"""
