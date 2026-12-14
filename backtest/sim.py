@@ -48,7 +48,7 @@ class Strategy:
     max_hold_min: int = 120
     exit_on_dev_sell: bool = True
     delay_s: int = 3
-    fee_bps: float = 125                     # verify current pump.fun fee schedule before trusting results
+    fee_bps: float = 125                     # pump.fun bonding curve: 1.25% per trade (checked Dec 2026); PumpSwap tiers 1.25%->0.30%, so this is conservative after graduation
     tx_fee_sol: float = 0.0005
 
 
