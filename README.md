@@ -1,5 +1,11 @@
 # memecoin-signals
 
+**Status: closed (14 Dec 2026). Negative result.** No tested rule for buying pump.fun tokens after launch made money.
+Read [REPORT.md](REPORT.md) for the full summary and [docs/FINDINGS.md](docs/FINDINGS.md) for every number.
+`backtest/` holds an early simulator that was superseded by `research/exit_grid.py` and was not used for the reported results.
+Nothing here is investment advice.
+
+
 Research → backtest → paper trade → live pipeline for pump.fun (Solana) memecoin signals.
 
 ## Layout

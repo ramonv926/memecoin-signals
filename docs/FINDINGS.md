@@ -63,3 +63,11 @@
 ## Status against docs/GATES.md
 No strategy reached Phase 1 testing: nothing was positive on TRAIN, so the TEST windows (w5-w7) were never used
 for strategy evaluation. Per the gates, no bot is built on these hypotheses.
+
+## 2026-12-14: combined model and close-out
+- research/combined_model.py (gradient-boosted trees, leave-one-window-out, 5m features -> net 1h return):
+  top 1% picks +3.2% / -3.2% / +0.1% / +0.9% by held-out window (fees only); top 0.1% picks (156-423 per window)
+  +24.8% / -0.2% / +1.4% / +9.5% with negative medians. About +7% over 1,136 trades, below the +10% gate. Not pursued.
+- Project closed. Summary in REPORT.md. Test windows w5-w7 never used for strategy evaluation.
+- Raw extracts live in gs://memecoin-signals-517718-research and BigQuery dataset `research` (Google Cloud free
+  trial, ends 2027-03-15; they disappear with it). Everything can be re-extracted from the free public dataset.

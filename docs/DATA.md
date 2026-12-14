@@ -1,7 +1,7 @@
 # Data sources
 
 ## Primary: Token Terminal pump.fun community dataset on BigQuery (free)
-- Project `memecoin-signals-517718` (Google Cloud free trial, hola@mabtec.io), linked dataset `pumpfun`
+- Project `memecoin-signals-517718` (Google Cloud free trial), linked dataset `pumpfun`
   (Analytics Hub listing `solana_ecosystem_by_token_terminal/pumpfun`). Covers 2024-04-26 onward, updated daily.
 - Safety: `~/.bigqueryrc` sets `--maximum_bytes_billed` (200 GB per query); $50 budget alert on the billing account.
   Always dry-run first. Never click "Upgrade" on the billing account without the owner's say-so.

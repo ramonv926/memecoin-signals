@@ -3,3 +3,6 @@ data/
 *.duckdb
 __pycache__/
 .env
+
+# keep small result files
+!results/*.parquet

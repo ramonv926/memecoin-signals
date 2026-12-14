@@ -1,0 +1,26 @@
+snapshot 5m | tokens 1,138,346 | baseline r1h -0.039 r6h -0.044 hit2x 0.0135
+               feature decile           range    r1h    r6h  hit2x  windows_beating_base  worst_window_r1h   corr
+        curve_progress bottom -1.26..4.51e-05 -0.021 -0.019  0.002                     4            -0.024 -0.586
+               net_sol bottom   -0.091..0.001 -0.023 -0.023  0.001                     4            -0.025 -0.571
+               holders bottom            0..1 -0.023 -0.024  0.001                     4            -0.025 -0.580
+            top1_share    top            1..1 -0.023 -0.025  0.001                     4            -0.030  0.576
+         sol_per_buyer bottom   1e-09..0.0265 -0.023 -0.025  0.000                     4            -0.025 -0.486
+                sol_in bottom   1e-09..0.0642 -0.024 -0.025  0.000                     4            -0.025 -0.648
+       trades_last_min bottom            0..0 -0.024 -0.025  0.003                     4            -0.030 -0.548
+        last_min_share bottom            0..0 -0.024 -0.025  0.003                     4            -0.030 -0.614
+        dust_buy_share    top            1..1 -0.024 -0.025  0.001                     4            -0.025  0.129
+price_mult_since_first bottom  0.00327..0.788 -0.024 -0.022  0.006                     4            -0.028 -0.535
+            sell_ratio    top    0.482..0.991 -0.024 -0.022  0.004                     4            -0.032  0.570
+           uniq_buyers bottom            1..3 -0.025 -0.025  0.001                     4            -0.026 -0.611
+          bundle_share    top        0.987..1 -0.025 -0.027  0.001                     4            -0.026  0.924
+              n_trades bottom            1..4 -0.025 -0.025  0.002                     4            -0.028 -0.618
+...
+               feature decile           range    r1h    r6h  hit2x  windows_beating_base  worst_window_r1h   corr
+           uniq_buyers    top    36..3.05e+03 -0.138 -0.173  0.087                     0            -0.178 -0.611
+               holders    top     5..2.38e+03 -0.151 -0.192  0.104                     0            -0.211 -0.580
+       trades_last_min    top     1..2.82e+03 -0.152 -0.196  0.106                     0            -0.248 -0.548
+price_mult_since_first    top  1.01..2.34e+04 -0.156 -0.202  0.106                     0            -0.251 -0.535
+        curve_progress    top    0.0409..1.26 -0.161 -0.213  0.114                     0            -0.258 -0.586
+               net_sol    top 0.811..6.91e+03 -0.162 -0.213  0.114                     0            -0.257 -0.571
+           top10_share bottom       0.0319..1 -0.210 -0.267  0.149                     0            -0.224  0.529
+            top1_share bottom  0.00791..0.323 -0.211 -0.271  0.142                     0            -0.236  0.576
