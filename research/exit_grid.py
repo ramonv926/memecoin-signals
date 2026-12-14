@@ -11,7 +11,9 @@ Usage: python research/exit_grid.py 5 "uniq_buyers >= 30 and trades_last_min > 0
 import sys, itertools
 import duckdb, numpy as np, pandas as pd
 
-W = int(sys.argv[1]); WHERE = sys.argv[2]; WINS = sys.argv[3].split(",") if len(sys.argv) > 3 else ["w1", "w2", "w3", "w4"]
+W = int(sys.argv[1]); WHERE = sys.argv[2]
+if WHERE.startswith("@"): WHERE = open(WHERE[1:]).read()  # read a long filter from a file
+WINS = sys.argv[3].split(",") if len(sys.argv) > 3 else ["w1", "w2", "w3", "w4"]
 DB = "/home/claude/data/db"; NET = 0.96; DELAY = 3
 out = []
 for w in WINS:

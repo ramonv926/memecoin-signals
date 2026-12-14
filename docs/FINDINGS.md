@@ -49,3 +49,17 @@
   FIRST POSITIVE LEAD, NOT A RESULT: small sample, fails the "positive without top 5" gate on hold-1h, and X search
   only shows posts that still exist (callers delete posts about tokens that died => survivorship bias in our favour).
   Needs: full-sample pull, per-author track records, and a live forward test where posts are captured before deletion.
+
+## 2026-12-14: X mentions, full sample (60,000 random active tokens, w1-w4, ~$9 of X data)
+- 3,785 tokens (6.3%) had a surviving post with the contract address before the 5-minute snapshot.
+- The small-sample lead did NOT replicate. Hold 1h: -7.2% mean (95% CI -12.8%..-0.8%), negative in all four windows
+  (-4.6%..-12.1%), median -43%. w4 went from +38% on 234 tokens to -5.9% on 1,102: the first result was luck.
+- Exit grid on the 3,785: best rule -1.8% (no TP, no stop, 15 min); the rule that looked best on the sample
+  (no TP, stop -15%, 6h) is negative. Nothing positive across windows.
+- X posts do carry information: 2x-in-1h 27.7% vs 10.1%, graduation 15.5% vs 3.8%, and loss -7% vs -18% for
+  unposted tokens. Posts by accounts with >= 10k followers: +7.5% mean on 375 tokens but -10.7% without the top 5.
+  Informative, not profitable, and this is WITH survivorship bias in its favour.
+
+## Status against docs/GATES.md
+No strategy reached Phase 1 testing: nothing was positive on TRAIN, so the TEST windows (w5-w7) were never used
+for strategy evaluation. Per the gates, no bot is built on these hypotheses.
