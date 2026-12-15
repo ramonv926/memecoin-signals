@@ -158,6 +158,14 @@ carried by a few large winners. This is the closest thing to an edge found, and 
    are scalpers whose edge is being first.
 4. Small samples mislead: a +23% signal on 461 tokens became -7% on 3,785.
 5. Under the gates set in advance, nothing qualified for out-of-sample testing. No bot, no signal service.
+6. Follow-up (Dec 15, 2026), `research/search_rules.py`: brute-force search of 21,612 rules (every feature and every
+   pair of features in quintiles, x six exits: hold 1h, hold 6h, take-profit 1.25/1.5/2/3x within 1h), 0.96 round-trip
+   cost. Zero rules were positive in all four train windows; the best lost about 3.6% per trade. 10 were positive on
+   average, about what chance gives from that many tries.
+7. Final held-out test (Dec 15, 2026), `research/final_test.py`, gate written in the script before running: the
+   combined model trained on all train windows, top 0.1% of picks, 1h hold, 0.96 cost. June +19.7% (n=222),
+   August +9.9% (n=368), Nov-Dec -37.8% (n=193). Pooled +0.9% per trade, 95% CI -15.7% to +21.0%, median trade
+   about -45%. FAIL. The test windows w5-w7 are now used and should not be reused for selection.
 
 ## 7. Limits of this study
 
